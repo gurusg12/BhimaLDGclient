@@ -17,7 +17,7 @@ export function setUnauthorizedHandler(fn) {
 }
 
 export const api = axios.create({
-  baseURL: "https://bhimaldgserver.onrender.com/" || '/api',
+  baseURL: "https://bhimaldgserver.onrender.com/api" || '/api',
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
