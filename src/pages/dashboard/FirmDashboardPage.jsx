@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, MessageSquareText } from 'lucide-react';
 import { api } from '../../services/api.js';
 import { formatDate, formatINR, getApiErrorMessage } from '../../utils/format.js';
 import { StatusText } from '../../components/ui/StatusText.jsx';
@@ -167,7 +167,7 @@ export function FirmDashboardPage() {
                         <td className="py-2.5 px-4 text-right font-mono text-xs tabular-nums font-medium text-slate-900">
                           {formatINR(p.total_premium_paise)}
                         </td>
-                        <td className="py-2.5 px-4 text-right">
+                        <td className="py-2.5 px-4 text-right whitespace-nowrap space-x-1">
                           <button
                             type="button"
                             onClick={() =>
@@ -175,12 +175,28 @@ export function FirmDashboardPage() {
                                 customerId: p.customer_id,
                                 policyId: p.id,
                                 template: isOverdue ? 'overdue' : 'premium_due',
+                                channel: 'whatsapp',
                               })
                             }
                             title={`Send WhatsApp due reminder to ${p.customer_name}`}
                             className="inline-flex items-center justify-center p-1.5 text-[#16a34a] bg-emerald-50 border border-emerald-200 rounded-md hover:bg-emerald-100 transition-colors"
                           >
                             <WhatsAppIcon className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setWaTarget({
+                                customerId: p.customer_id,
+                                policyId: p.id,
+                                template: isOverdue ? 'overdue' : 'premium_due',
+                                channel: 'sms',
+                              })
+                            }
+                            title={`Send SMS due reminder to ${p.customer_name}`}
+                            className="inline-flex items-center justify-center p-1.5 text-blue-700 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 transition-colors"
+                          >
+                            <MessageSquareText className="w-4 h-4" />
                           </button>
                         </td>
                       </tr>
@@ -245,6 +261,7 @@ export function FirmDashboardPage() {
         open={Boolean(waTarget)}
         onClose={() => setWaTarget(null)}
         customerId={waTarget?.customerId}
+        initialChannel={waTarget?.channel || 'whatsapp'}
         initialPolicyId={waTarget?.policyId}
         initialTemplate={waTarget?.template}
       />

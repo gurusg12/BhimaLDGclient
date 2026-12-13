@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, Search, Eye, CheckCircle2, Pencil } from 'lucide-react';
+import { Plus, Search, Eye, CheckCircle2, Pencil, MessageSquareText } from 'lucide-react';
 import { api } from '../../services/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -340,13 +340,30 @@ export function PoliciesPage() {
                             customerId: p.customer_id,
                             policyId: p.id,
                             template: p.next_due_date && p.next_due_date < todayIso ? 'overdue' : 'premium_due',
+                            channel: 'whatsapp',
                           })
                         }
                         title={`Send LIC due reminder on WhatsApp to ${p.customer_name}`}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md hover:bg-emerald-100 transition-colors"
+                        className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md hover:bg-emerald-100 transition-colors"
                       >
                         <WhatsAppIcon className="w-3.5 h-3.5 text-[#16a34a]" />
-                        WhatsApp
+                        WA
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setWaTarget({
+                            customerId: p.customer_id,
+                            policyId: p.id,
+                            template: p.next_due_date && p.next_due_date < todayIso ? 'overdue' : 'premium_due',
+                            channel: 'sms',
+                          })
+                        }
+                        title={`Send LIC due reminder via SMS to ${p.customer_name}`}
+                        className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 transition-colors"
+                      >
+                        <MessageSquareText className="w-3.5 h-3.5" />
+                        SMS
                       </button>
                       {canActivate && (p.status === 'draft' || p.status === 'lapsed') && (
                         <button
@@ -674,12 +691,31 @@ export function PoliciesPage() {
                       detail.policy.next_due_date && detail.policy.next_due_date < todayIso
                         ? 'overdue'
                         : 'premium_due',
+                    channel: 'whatsapp',
                   })
                 }
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#16a34a] hover:bg-[#15803d] rounded-lg"
               >
                 <WhatsAppIcon className="w-3.5 h-3.5" />
-                Send Policy Due on WhatsApp
+                Send on WhatsApp
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setWaTarget({
+                    customerId: detail.policy.customer_id,
+                    policyId: detail.policy.id,
+                    template:
+                      detail.policy.next_due_date && detail.policy.next_due_date < todayIso
+                        ? 'overdue'
+                        : 'premium_due',
+                    channel: 'sms',
+                  })
+                }
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg"
+              >
+                <MessageSquareText className="w-3.5 h-3.5" />
+                Send SMS
               </button>
             </div>
 
@@ -749,6 +785,7 @@ export function PoliciesPage() {
         open={Boolean(waTarget)}
         onClose={() => setWaTarget(null)}
         customerId={waTarget?.customerId}
+        initialChannel={waTarget?.channel || 'whatsapp'}
         initialPolicyId={waTarget?.policyId}
         initialTemplate={waTarget?.template}
       />

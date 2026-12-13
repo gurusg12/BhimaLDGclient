@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, Search, Eye, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Search, Eye, Pencil, Trash2, MessageSquareText } from 'lucide-react';
 import { api } from '../../services/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -285,13 +285,30 @@ export function CustomersPage() {
                             customerId: c.id,
                             policyId: 'all',
                             template: 'premium_due',
+                            channel: 'whatsapp',
                           })
                         }
                         title="Send LIC due & policy details on WhatsApp"
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md hover:bg-emerald-100 transition-colors"
+                        className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md hover:bg-emerald-100 transition-colors"
                       >
                         <WhatsAppIcon className="w-3.5 h-3.5 text-[#16a34a]" />
-                        WhatsApp
+                        WA
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setWaTarget({
+                            customerId: c.id,
+                            policyId: 'all',
+                            template: 'premium_due',
+                            channel: 'sms',
+                          })
+                        }
+                        title="Send LIC due & policy details via SMS"
+                        className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 transition-colors"
+                      >
+                        <MessageSquareText className="w-3.5 h-3.5" />
+                        SMS
                       </button>
                       <button
                         type="button"
@@ -536,7 +553,7 @@ export function CustomersPage() {
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <h4 className="text-xs font-semibold text-slate-700">Customer Policies ({profile.policies.length})</h4>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={() =>
@@ -544,12 +561,28 @@ export function CustomersPage() {
                         customerId: profile.customer.id,
                         policyId: 'all',
                         template: 'premium_due',
+                        channel: 'whatsapp',
                       })
                     }
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md hover:bg-emerald-100"
                   >
                     <WhatsAppIcon className="w-3.5 h-3.5 text-[#16a34a]" />
-                    Send Due Reminder
+                    WhatsApp Due
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setWaTarget({
+                        customerId: profile.customer.id,
+                        policyId: 'all',
+                        template: 'premium_due',
+                        channel: 'sms',
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100"
+                  >
+                    <MessageSquareText className="w-3.5 h-3.5" />
+                    SMS Due
                   </button>
                   <button
                     type="button"
@@ -558,6 +591,7 @@ export function CustomersPage() {
                         customerId: profile.customer.id,
                         policyId: 'all',
                         template: 'portfolio',
+                        channel: 'whatsapp',
                       })
                     }
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50"
@@ -579,7 +613,7 @@ export function CustomersPage() {
                         <th className="py-2 px-3 text-right">Sum Assured</th>
                         <th className="py-2 px-3">Next Due</th>
                         <th className="py-2 px-3">Status</th>
-                        <th className="py-2 px-3 text-right">WhatsApp</th>
+                        <th className="py-2 px-3 text-right">Remind</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
@@ -590,7 +624,7 @@ export function CustomersPage() {
                           <td className="py-2 px-3 text-right font-mono tabular-nums">{formatINR(p.sum_assured_paise)}</td>
                           <td className="py-2 px-3 font-mono">{formatDate(p.next_due_date)}</td>
                           <td className="py-2 px-3"><StatusText status={p.status} /></td>
-                          <td className="py-2 px-3 text-right">
+                          <td className="py-2 px-3 text-right whitespace-nowrap space-x-1">
                             <button
                               type="button"
                               onClick={() =>
@@ -598,13 +632,30 @@ export function CustomersPage() {
                                   customerId: profile.customer.id,
                                   policyId: p.id,
                                   template: 'premium_due',
+                                  channel: 'whatsapp',
                                 })
                               }
                               title={`Send WhatsApp due reminder for policy ${p.policy_number}`}
                               className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded hover:bg-emerald-100"
                             >
                               <WhatsAppIcon className="w-3 h-3 text-[#16a34a]" />
-                              Send
+                              WA
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setWaTarget({
+                                  customerId: profile.customer.id,
+                                  policyId: p.id,
+                                  template: 'premium_due',
+                                  channel: 'sms',
+                                })
+                              }
+                              title={`Send SMS due reminder for policy ${p.policy_number}`}
+                              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded hover:bg-blue-100"
+                            >
+                              <MessageSquareText className="w-3 h-3" />
+                              SMS
                             </button>
                           </td>
                         </tr>
@@ -665,6 +716,7 @@ export function CustomersPage() {
         open={Boolean(waTarget)}
         onClose={() => setWaTarget(null)}
         customerId={waTarget?.customerId}
+        initialChannel={waTarget?.channel || 'whatsapp'}
         initialPolicyId={waTarget?.policyId}
         initialTemplate={waTarget?.template}
       />

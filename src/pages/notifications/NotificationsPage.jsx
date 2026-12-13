@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BellRing, Send, Check, Plus } from 'lucide-react';
+import { BellRing, Send, Check, Plus, MessageSquareText } from 'lucide-react';
 import { api } from '../../services/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -170,25 +170,48 @@ export function NotificationsPage() {
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {n.customer_id && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setWaTarget({
-                          customerId: n.customer_id,
-                          policyId: n.policy_id || 'all',
-                          template:
-                            n.type === 'overdue'
-                              ? 'overdue'
-                              : n.type === 'maturity'
-                              ? 'maturity'
-                              : 'premium_due',
-                        })
-                      }
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md hover:bg-emerald-100"
-                    >
-                      <WhatsAppIcon className="w-3.5 h-3.5 text-[#16a34a]" />
-                      WhatsApp
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setWaTarget({
+                            customerId: n.customer_id,
+                            policyId: n.policy_id || 'all',
+                            template:
+                              n.type === 'overdue'
+                                ? 'overdue'
+                                : n.type === 'maturity'
+                                ? 'maturity'
+                                : 'premium_due',
+                            channel: 'whatsapp',
+                          })
+                        }
+                        className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md hover:bg-emerald-100"
+                      >
+                        <WhatsAppIcon className="w-3.5 h-3.5 text-[#16a34a]" />
+                        WA
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setWaTarget({
+                            customerId: n.customer_id,
+                            policyId: n.policy_id || 'all',
+                            template:
+                              n.type === 'overdue'
+                                ? 'overdue'
+                                : n.type === 'maturity'
+                                ? 'maturity'
+                                : 'premium_due',
+                            channel: 'sms',
+                          })
+                        }
+                        className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100"
+                      >
+                        <MessageSquareText className="w-3.5 h-3.5" />
+                        SMS
+                      </button>
+                    </>
                   )}
                   {n.status === 'unread' && (
                     <button
@@ -232,6 +255,7 @@ export function NotificationsPage() {
         open={Boolean(waTarget)}
         onClose={() => setWaTarget(null)}
         customerId={waTarget?.customerId}
+        initialChannel={waTarget?.channel || 'whatsapp'}
         initialPolicyId={waTarget?.policyId}
         initialTemplate={waTarget?.template}
         onLogged={load}

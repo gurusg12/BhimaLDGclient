@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Download, MessageSquareText } from 'lucide-react';
 import { api } from '../../services/api.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { formatDate, formatINR, getApiErrorMessage, todayInputDate } from '../../utils/format.js';
@@ -203,7 +203,7 @@ export function ReportsPage() {
                         <th className="py-2.5 px-4">Customer / Phone</th>
                         <th className="py-2.5 px-4 text-right">Amount Due</th>
                         <th className="py-2.5 px-4">Status</th>
-                        <th className="py-2.5 px-4 text-right">WhatsApp</th>
+                        <th className="py-2.5 px-4 text-right">Remind</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 text-xs">
@@ -229,7 +229,7 @@ export function ReportsPage() {
                             <td className="py-2.5 px-4">
                               <StatusText status={r.is_overdue ? 'overdue' : 'upcoming'} label={r.is_overdue ? 'Overdue' : 'Due'} />
                             </td>
-                            <td className="py-2.5 px-4 text-right">
+                            <td className="py-2.5 px-4 text-right whitespace-nowrap space-x-1">
                               <button
                                 type="button"
                                 onClick={() =>
@@ -237,13 +237,30 @@ export function ReportsPage() {
                                     customerId: r.customer_id,
                                     policyId: r.id,
                                     template: r.is_overdue ? 'overdue' : 'premium_due',
+                                    channel: 'whatsapp',
                                   })
                                 }
                                 title={`Send WhatsApp due notice to ${r.customer_name}`}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md hover:bg-emerald-100"
+                                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md hover:bg-emerald-100"
                               >
                                 <WhatsAppIcon className="w-3.5 h-3.5 text-[#16a34a]" />
-                                Send
+                                WA
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setWaTarget({
+                                    customerId: r.customer_id,
+                                    policyId: r.id,
+                                    template: r.is_overdue ? 'overdue' : 'premium_due',
+                                    channel: 'sms',
+                                  })
+                                }
+                                title={`Send SMS due notice to ${r.customer_name}`}
+                                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100"
+                              >
+                                <MessageSquareText className="w-3.5 h-3.5" />
+                                SMS
                               </button>
                             </td>
                           </tr>
@@ -262,6 +279,7 @@ export function ReportsPage() {
         open={Boolean(waTarget)}
         onClose={() => setWaTarget(null)}
         customerId={waTarget?.customerId}
+        initialChannel={waTarget?.channel || 'whatsapp'}
         initialPolicyId={waTarget?.policyId}
         initialTemplate={waTarget?.template}
       />

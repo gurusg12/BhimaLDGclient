@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, Search, Printer, Send, RotateCcw } from 'lucide-react';
+import { Plus, Search, Printer, Send, RotateCcw, MessageSquareText } from 'lucide-react';
 import { api } from '../../services/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -324,21 +324,40 @@ export function CollectionsPage() {
                     </td>
                     <td className="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
                       {c.status === 'posted' && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setWaTarget({
-                              customerId: c.customer_id,
-                              policyId: c.policy_id,
-                              receiptId: c.id,
-                            })
-                          }
-                          title={`Send receipt ${c.receipt_number} on WhatsApp`}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md hover:bg-emerald-100"
-                        >
-                          <WhatsAppIcon className="w-3.5 h-3.5 text-[#16a34a]" />
-                          WhatsApp
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setWaTarget({
+                                customerId: c.customer_id,
+                                policyId: c.policy_id,
+                                receiptId: c.id,
+                                channel: 'whatsapp',
+                              })
+                            }
+                            title={`Send receipt ${c.receipt_number} on WhatsApp`}
+                            className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md hover:bg-emerald-100"
+                          >
+                            <WhatsAppIcon className="w-3.5 h-3.5 text-[#16a34a]" />
+                            WA
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setWaTarget({
+                                customerId: c.customer_id,
+                                policyId: c.policy_id,
+                                receiptId: c.id,
+                                channel: 'sms',
+                              })
+                            }
+                            title={`Send receipt ${c.receipt_number} via SMS`}
+                            className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100"
+                          >
+                            <MessageSquareText className="w-3.5 h-3.5" />
+                            SMS
+                          </button>
+                        </>
                       )}
                       <button
                         type="button"
@@ -611,12 +630,28 @@ export function CollectionsPage() {
                     customerId: receiptModal.receipt.customer_id,
                     policyId: receiptModal.receipt.policy_id,
                     receiptId: receiptModal.receipt.id,
+                    channel: 'whatsapp',
                   })
                 }
                 className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#16a34a] hover:bg-[#15803d] rounded-lg"
               >
                 <WhatsAppIcon className="w-4 h-4" />
-                Send on WhatsApp
+                WhatsApp
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setWaTarget({
+                    customerId: receiptModal.receipt.customer_id,
+                    policyId: receiptModal.receipt.policy_id,
+                    receiptId: receiptModal.receipt.id,
+                    channel: 'sms',
+                  })
+                }
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg"
+              >
+                <MessageSquareText className="w-4 h-4" />
+                SMS
               </button>
               <button
                 type="button"
@@ -716,6 +751,7 @@ export function CollectionsPage() {
         open={Boolean(waTarget)}
         onClose={() => setWaTarget(null)}
         customerId={waTarget?.customerId}
+        initialChannel={waTarget?.channel || 'whatsapp'}
         initialPolicyId={waTarget?.policyId}
         initialReceiptId={waTarget?.receiptId}
         initialTemplate="receipt"
